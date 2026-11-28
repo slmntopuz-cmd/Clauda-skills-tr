@@ -1,0 +1,6 @@
+{
+  "name": "Blackbox AI Code Studio",
+  "description": "Intelligent AI coding assistant, code search, snippet library, and interactive editor for Süleyman (slmntopuz-cmd/S-leyman-)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
