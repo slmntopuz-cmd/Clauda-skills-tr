@@ -3,6 +3,8 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 
+const GEMINI_MODEL = "gemini-4-hydrogen";
+
 let genAIClient: GoogleGenAI | null = null;
 
 function getGeminiClient(): GoogleGenAI | null {
@@ -159,7 +161,7 @@ async function startServer() {
       description: "Imported developer repository and Blackbox.ai AI Code Studio",
       branch: "main",
       environment: "AI Studio Node.js 22 Runtime",
-      tools: ["Gemini 3.6 Flash", "Blackbox AI Sandbox", "Code Snippet Search"]
+      tools: ["Gemini 4 Hydrogen", "Blackbox AI Sandbox", "Code Snippet Search"]
     });
   });
 
@@ -184,15 +186,14 @@ Language: ${language}
 ${codeContext ? `Code Context:\n\`\`\`${language}\n${codeContext}\n\`\`\`\n` : ""}
 Task / Prompt: ${prompt || `Perform ${mode} on the code context.`}`;
 
-        const response = await ai.models.generateContent({
-          model: "gemini-3.6-flash",
-          contents: userContent,
-          config: {
-            systemInstruction
-          }
+        const interaction = await ai.interactions.create({
+          model: GEMINI_MODEL,
+          input: userContent,
+          system_instruction: systemInstruction,
+          store: false
         });
 
-        const fullText = response.text || "";
+        const fullText = interaction.output_text || "";
 
         // Extract code block if present
         let extractedCode: string | undefined;
@@ -204,7 +205,7 @@ Task / Prompt: ${prompt || `Perform ${mode} on the code context.`}`;
         return res.json({
           text: fullText,
           code: extractedCode,
-          modelUsed: "gemini-3.6-flash",
+          modelUsed: GEMINI_MODEL,
           isLiveApi: true
         });
       } catch (err: any) {
